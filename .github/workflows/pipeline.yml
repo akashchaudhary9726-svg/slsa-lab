@@ -14,3 +14,5 @@ jobs:
       - name: OPA Dockerfile check
         run: |
           python3 -c 'import json; print(json.dumps({"dockerfile": open("Dockerfile").read()}))' | opa eval --fail-defined -d docker.rego -I 'data.docker.deny[msg]'
+      - name: Build image
+        run: docker build -t slsa-lab .
