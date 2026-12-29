@@ -28,3 +28,6 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
       - name: Build image
         run: docker build -t "$IMAGE" .
+
+      - name: Push image to ECR
+        run: docker push "$IMAGE"
