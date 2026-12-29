@@ -6,6 +6,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      attestations: write
     env:
       IMAGE: 746491202763.dkr.ecr.ap-south-1.amazonaws.com/slsa-lab:${{ github.sha }}
     steps:
@@ -31,3 +32,13 @@ jobs:
 
       - name: Push image to ECR
         run: docker push "$IMAGE"
+
+      - name: Get image fingerprint
+        id: push
+        run: echo "digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" | cut -d@ -f2)" >> "$GITHUB_OUTPUT"
+      - name: Create signed provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: 746491202763.dkr.ecr.ap-south-1.amazonaws.com/slsa-lab
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
